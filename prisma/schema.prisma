@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum ValidationStatus {
+  processing
+  done
+  failed
+}
+
+model Validation {
+  id     String           @id @default(uuid())
+  status ValidationStatus @default(processing)
+
+  fileName String @map("file_name")
+  fileHash String @map("file_hash")   
+  fileKey  String @map("file_key")    
+  fileMime String @map("file_mime")
+
+  // identificação do banco (preenchido pela IA)
+  bankDetected   String?  @map("bank_detected")
+  bankConfidence Decimal? @map("bank_confidence") @db.Decimal(5, 2)
+
+
+  extractedFields Json? @map("extracted_fields")
+
+  confidenceScore Decimal? @map("confidence_score") @db.Decimal(5, 2)
+  flags           Json?
+  isDuplicate     Boolean  @default(false) @map("is_duplicate")
+  duplicateOfId   String?  @map("duplicate_of")
+
+  apiKeyId String? @map("api_key_id")
+  apiKey   ApiKey? @relation(fields: [apiKeyId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([fileHash])
+  @@index([status])
+  @@map("validations")
+}
+
+model ApiKey {
+  id               String   @id @default(uuid())
+  name             String
+  email            String   @unique
+  keyHash          String   @unique @map("key_hash")
+  creditsRemaining Int      @default(100) @map("credits_remaining")
+  active           Boolean  @default(true)
+  validations      Validation[]
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@map("api_keys")
+}
