@@ -4,7 +4,7 @@ import { requireApiKey } from '../../middlewares/auth.middleware';
 
 export async function validationRoutes(fastify: FastifyInstance) {
   fastify.post(
-    '/v1/validate',
+    '/',
     {
       preHandler: requireApiKey,
       config: {

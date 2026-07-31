@@ -12,16 +12,16 @@ sem nenhum texto adicional, sem markdown, seguindo exatamente este formato:
 {
   "banco_detectado": "string ou null",
   "confianca_banco": 0.0,
-  "campos": {
-    "montante": "string ou null",
-    "moeda": "string ou null",
-    "iban_origem": "string ou null",
-    "iban_destino": "string ou null",
-    "nome_titular_origem": "string ou null",
-    "nome_titular_destino": "string ou null",
-    "data": "string ou null (formato YYYY-MM-DD)",
-    "hora": "string ou null",
-    "referencia": "string ou null"
+  "fields": {
+    "amount": "string ou null",
+    "currency": "string ou null",
+    "senderAccount": "string ou null",
+    "receiverAccount": "string ou null",
+    "senderName": "string ou null",
+    "receiverName": "string ou null",
+    "transactionDate": "string ou null (formato YYYY-MM-DD)",
+    "transactionTime": "string ou null",
+    "reference": "string ou null"
   },
   "observacoes": ["lista de qualquer coisa estranha ou ilegível que tenha notado"]
 }
@@ -31,16 +31,16 @@ Se não conseguir identificar um campo com confiança, use null. Não invente va
 export interface ExtractedResult {
   banco_detectado: string | null;
   confianca_banco: number;
-  campos: {
-    montante: string | null;
-    moeda: string | null;
-    iban_origem: string | null;
-    iban_destino: string | null;
-    nome_titular_origem: string | null;
-    nome_titular_destino: string | null;
-    data: string | null;
-    hora: string | null;
-    referencia: string | null;
+  fields: {
+    amount: string | null;
+    currency: string | null;
+    senderAccount: string | null;
+    receiverAccount: string | null;
+    senderName: string | null;
+    receiverName: string | null;
+    transactionDate: string | null;
+    transactionTime: string | null;
+    reference: string | null;
   };
   observacoes: string[];
 }

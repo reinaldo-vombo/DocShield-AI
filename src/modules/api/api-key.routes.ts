@@ -4,7 +4,7 @@ import { createApiKeyHandler } from './api-key.controller.js';
 
 export async function apiKeyRoutes(fastify: FastifyInstance) {
   fastify.post(
-    '/v1/api-keys',
+    '/api-keys',
     { preHandler: requireGoogleAuth },
     createApiKeyHandler,
   );

@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import { PDFParse } from 'pdf-parse';
 import { prisma } from '../../utils/prisma.js';
-import { uploadFile } from '../../utils/storage.js';
 import { consumeCredit } from '../api/api-key.service.js';
 import {
   ExternalServiceError,
@@ -10,6 +9,7 @@ import {
 } from '../../utils/errors.js';
 import { extractFieldsFromText } from './ai.service.js';
 import { calculateScore, isValidIban } from './scoring.service.js';
+import { getStorageService } from '../uploads/storage.factory.js';
 
 export async function createValidation(
   buffer: Buffer,
@@ -20,9 +20,6 @@ export async function createValidation(
   const fileHash = crypto.createHash('sha256').update(buffer).digest('hex');
 
   const existing = await prisma.validation.findFirst({ where: { fileHash } });
-
-  const key = `${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}-${fileName}`;
-  await uploadFile(buffer, key);
 
   // Por agora só tratamos PDF com texto extraível (nativo)
   if (mime !== 'application/pdf') {
@@ -51,26 +48,33 @@ export async function createValidation(
   }
   const isDuplicate = !!existing;
 
-  const ibanValid = isValidIban(aiResult.campos.iban_destino);
+  const ibanValid = isValidIban(aiResult.fields.receiverAccount);
+
   const { score, flags } = calculateScore({
     bankConfidence: aiResult.confianca_banco * 100,
-    extractedFields: aiResult.campos,
+    extractedFields: aiResult.fields,
     ibanValid,
     isDuplicate,
   });
+
+  const dateFolder = new Date().toISOString().slice(0, 7);
+  const key = `${dateFolder}/${crypto.randomUUID()}-${fileName}`;
+
+  const storage = getStorageService();
+  const stored = await storage.upload(buffer, key);
 
   const validation = await prisma.validation.create({
     data: {
       fileName,
       fileHash,
-      fileKey: key,
+      fileKey: stored,
       fileMime: mime,
       isDuplicate,
       duplicateOfId: existing?.id ?? null,
       status: 'done',
       bankDetected: aiResult.banco_detectado,
       bankConfidence: aiResult.confianca_banco * 100,
-      extractedFields: aiResult.campos,
+      extractedFields: aiResult.fields,
       confidenceScore: score,
       flags,
     },

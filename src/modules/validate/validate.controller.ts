@@ -1,6 +1,7 @@
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { createValidation } from './validate.service';
 import { NotFoundError } from '../../utils/errors';
+import { formatValidationResponse } from '../../utils/request-formater';
 
 export async function uploadValidationHandler(
   request: FastifyRequest,
@@ -20,5 +21,5 @@ export async function uploadValidationHandler(
     request.apiKeyId!,
   );
 
-  return reply.send(validation);
+  return reply.send(formatValidationResponse(validation));
 }
