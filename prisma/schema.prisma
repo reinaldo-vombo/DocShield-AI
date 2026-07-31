@@ -41,6 +41,7 @@ model Validation {
 
   apiKeyId String? @map("api_key_id")
   apiKey   ApiKey? @relation(fields: [apiKeyId], references: [id])
+  authenticityRisk String @default("low")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

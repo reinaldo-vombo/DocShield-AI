@@ -130,6 +130,7 @@ exports.ValidationScalarFieldEnum = {
     isDuplicate: 'isDuplicate',
     duplicateOfId: 'duplicateOfId',
     apiKeyId: 'apiKeyId',
+    authenticityRisk: 'authenticityRisk',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
 };
@@ -171,7 +172,8 @@ exports.ValidationOrderByRelevanceFieldEnum = {
     fileMime: 'fileMime',
     bankDetected: 'bankDetected',
     duplicateOfId: 'duplicateOfId',
-    apiKeyId: 'apiKeyId'
+    apiKeyId: 'apiKeyId',
+    authenticityRisk: 'authenticityRisk'
 };
 exports.ApiKeyOrderByRelevanceFieldEnum = {
     id: 'id',

@@ -15,6 +15,7 @@ export type ValidationResponse = {
   };
   extractedFields: any;
   confidenceScore: number;
+  risk: string;
   flags: JsonValue;
   duplicate: {
     isDuplicate: boolean;

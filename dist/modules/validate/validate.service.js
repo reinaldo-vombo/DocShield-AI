@@ -12,6 +12,7 @@ const errors_js_1 = require("../../utils/errors.js");
 const ai_service_js_1 = require("./ai.service.js");
 const scoring_service_js_1 = require("./scoring.service.js");
 const storage_factory_js_1 = require("../uploads/storage.factory.js");
+const authenticity_js_1 = require("./authenticity.js");
 async function createValidation(buffer, fileName, mime, apiKeyId) {
     const fileHash = crypto_1.default.createHash('sha256').update(buffer).digest('hex');
     const existing = await prisma_js_1.prisma.validation.findFirst({ where: { fileHash } });
@@ -34,12 +35,19 @@ async function createValidation(buffer, fileName, mime, apiKeyId) {
     }
     const isDuplicate = !!existing;
     const ibanValid = (0, scoring_service_js_1.isValidIban)(aiResult.fields.receiverAccount);
+    const metadata = await (0, authenticity_js_1.extractPdfMetadata)(buffer);
+    const authenticity = (0, authenticity_js_1.calculateAuthenticityFlags)({
+        extractedTextLength: result.text.trim().length,
+        metadata,
+    });
     const { score, flags } = (0, scoring_service_js_1.calculateScore)({
         bankConfidence: aiResult.confianca_banco * 100,
         extractedFields: aiResult.fields,
         ibanValid,
         isDuplicate,
     });
+    const finalScore = Math.max(0, score - authenticity.penalty);
+    const allFlags = [...flags, ...authenticity.flags];
     const dateFolder = new Date().toISOString().slice(0, 7);
     const key = `${dateFolder}/${crypto_1.default.randomUUID()}-${fileName}`;
     const storage = (0, storage_factory_js_1.getStorageService)();
@@ -56,8 +64,9 @@ async function createValidation(buffer, fileName, mime, apiKeyId) {
             bankDetected: aiResult.banco_detectado,
             bankConfidence: aiResult.confianca_banco * 100,
             extractedFields: aiResult.fields,
-            confidenceScore: score,
-            flags,
+            confidenceScore: finalScore,
+            flags: allFlags,
+            authenticityRisk: authenticity.risk,
         },
     });
     await (0, api_key_service_js_1.consumeCredit)(apiKeyId);

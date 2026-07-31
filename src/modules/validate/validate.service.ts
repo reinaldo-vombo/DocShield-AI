@@ -10,6 +10,10 @@ import {
 import { extractFieldsFromText } from './ai.service.js';
 import { calculateScore, isValidIban } from './scoring.service.js';
 import { getStorageService } from '../uploads/storage.factory.js';
+import {
+  calculateAuthenticityFlags,
+  extractPdfMetadata,
+} from './authenticity.js';
 
 export async function createValidation(
   buffer: Buffer,
@@ -50,12 +54,21 @@ export async function createValidation(
 
   const ibanValid = isValidIban(aiResult.fields.receiverAccount);
 
+  const metadata = await extractPdfMetadata(buffer);
+  const authenticity = calculateAuthenticityFlags({
+    extractedTextLength: result.text.trim().length,
+    metadata,
+  });
+
   const { score, flags } = calculateScore({
     bankConfidence: aiResult.confianca_banco * 100,
     extractedFields: aiResult.fields,
     ibanValid,
     isDuplicate,
   });
+
+  const finalScore = Math.max(0, score - authenticity.penalty);
+  const allFlags = [...flags, ...authenticity.flags];
 
   const dateFolder = new Date().toISOString().slice(0, 7);
   const key = `${dateFolder}/${crypto.randomUUID()}-${fileName}`;
@@ -75,8 +88,9 @@ export async function createValidation(
       bankDetected: aiResult.banco_detectado,
       bankConfidence: aiResult.confianca_banco * 100,
       extractedFields: aiResult.fields,
-      confidenceScore: score,
-      flags,
+      confidenceScore: finalScore,
+      flags: allFlags,
+      authenticityRisk: authenticity.risk,
     },
   });
 

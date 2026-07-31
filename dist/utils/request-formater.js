@@ -47,6 +47,7 @@ function formatValidationResponse(validation) {
                 ? new Date(fields.transactionDate).toISOString()
                 : null,
         },
+        risk: validation.authenticityRisk,
         confidenceScore: Number(validation.confidenceScore),
         flags: validation.flags,
         duplicate: {
